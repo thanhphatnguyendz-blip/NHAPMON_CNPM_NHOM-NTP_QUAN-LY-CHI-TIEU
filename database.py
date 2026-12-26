@@ -38,3 +38,20 @@ def them_giao_dich(username, loai, danh_muc, so_tien, ghi_chu, ngay):
 
     conn.commit()
     conn.close()
+
+# Lấy danh sách giao dịch
+def lay_giao_dich(username):
+    conn = ket_noi()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id, loai, danh_muc, so_tien, ghi_chu, ngay
+        FROM transactions
+        WHERE username = ?
+        ORDER BY ngay DESC, id DESC
+    """, (username,))
+
+    danh_sach = cursor.fetchall()
+    conn.close()
+
+    return danh_sach
