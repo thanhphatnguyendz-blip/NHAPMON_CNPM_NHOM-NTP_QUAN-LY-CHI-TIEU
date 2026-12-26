@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Database và dữ liệu tài khoản
+*.db
+*.sqlite
+*.sqlite3
+users.db

@@ -1,277 +1,166 @@
+```python
+import sqlite3
+from pathlib import Path
+
+# Dùng chung database với register.py và login.py
+DB_PATH = Path(__file__).with_name("users.db")
+
+
+# ================= KẾT NỐI DATABASE =================
+
+def ket_noi():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+# ================= TẠO BẢNG GIAO DỊCH =================
+
+def tao_bang_giao_dich():
+    conn = ket_noi()
+
+    try:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS transactions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                transaction_type TEXT NOT NULL,
+                category TEXT NOT NULL,
+                amount REAL NOT NULL,
+                description TEXT,
+                date TEXT NOT NULL,
+                FOREIGN KEY (user_id)
+                    REFERENCES users(id)
+            )
+        """)
+
+        conn.commit()
+
+    finally:
+        conn.close()
+
 
 # ================= THÊM GIAO DỊCH =================
 
-def mo_form_giao_dich(loai):
-    global tong_du
+def db_them_giao_dich(
+    username,
+    loai,
+    danh_muc,
+    so_tien,
+    ghi_chu,
+    ngay
+):
+    conn = ket_noi()
 
-    # Kiểm tra loại giao dịch
-    if loai not in ("Thu", "Chi"):
-        messagebox.showerror("Lỗi", "Loại giao dịch không hợp lệ!")
-        return
-
-    # Kiểm tra cửa sổ chính
-    if "window" not in globals() or window is None:
-        messagebox.showerror("Lỗi", "Không tìm thấy cửa sổ chính!")
-        return
-
-    # ================= TẠO CỬA SỔ =================
-
-    popup = tk.Toplevel(window)
-    popup.title("Thêm khoản " + loai)
-    popup.geometry("420x450")
-    popup.configure(bg="white")
-    popup.resizable(False, False)
-    popup.transient(window)
-
-    popup.update_idletasks()
-
-    x = window.winfo_rootx() + (window.winfo_width() - 420) // 2
-    y = window.winfo_rooty() + (window.winfo_height() - 450) // 2
-    popup.geometry(f"+{max(0, x)}+{max(0, y)}")
-
-    mau_chu = "#16A34A" if loai == "Thu" else "#DC2626"
-
-    # Lấy số dư mới nhất nhưng không để lỗi làm mất cửa sổ
     try:
-        ket_qua = cap_nhat_thong_ke()
-        if ket_qua is not None:
-            tong_du = float(ket_qua[2])
-    except Exception as e:
-        print("Lỗi cập nhật thống kê:", e)
+        cursor = conn.cursor()
 
-    # ================= TIÊU ĐỀ =================
+        cursor.execute(
+            "SELECT id FROM users WHERE username = ?",
+            (username,)
+        )
 
-    tk.Label(
-        popup,
-        text="THÊM KHOẢN " + loai.upper(),
-        font=("Arial", 18, "bold"),
-        bg="white",
-        fg=mau_chu
-    ).pack(pady=18)
+        user = cursor.fetchone()
 
-    # ================= SỐ TIỀN =================
+        if user is None:
+            raise ValueError("Không tìm thấy tài khoản!")
 
-    tk.Label(
-        popup,
-        text="Nhập số tiền (VNĐ):",
-        font=("Arial", 11),
-        bg="white"
-    ).pack()
+        user_id = user[0]
 
-    entry_tien = tk.Entry(
-        popup,
-        font=("Arial", 13),
-        justify="center",
-        width=30,
-        relief="solid",
-        bd=1
-    )
-    entry_tien.pack(pady=10, ipady=4)
-
-    # ================= DANH MỤC =================
-
-    tk.Label(
-        popup,
-        text="Danh mục:",
-        font=("Arial", 11),
-        bg="white"
-    ).pack()
-
-    if loai == "Thu":
-        danh_sach = [
-            "Lương",
-            "Thưởng",
-            "Tiền phụ cấp",
-            "Tiền làm thêm",
-            "Khác"
-        ]
-    else:
-        danh_sach = [
-            "Ăn uống",
-            "Mua sắm",
-            "Đi lại",
-            "Học tập",
-            "Giải trí",
-            "Hóa đơn",
-            "Khác"
-        ]
-
-    combo_danh_muc = ttk.Combobox(
-        popup,
-        values=danh_sach,
-        font=("Arial", 11),
-        state="readonly",
-        width=27
-    )
-    combo_danh_muc.set("Khác")
-    combo_danh_muc.pack(pady=10)
-
-    # ================= GHI CHÚ =================
-
-    tk.Label(
-        popup,
-        text="Ghi chú:",
-        font=("Arial", 11),
-        bg="white"
-    ).pack()
-
-    entry_ghi_chu = tk.Entry(
-        popup,
-        font=("Arial", 12),
-        width=30,
-        relief="solid",
-        bd=1
-    )
-    entry_ghi_chu.pack(pady=10, ipady=4)
-
-    # ================= LƯU GIAO DỊCH =================
-
-    def luu_giao_dich():
-        global tong_du
-
-        tien = entry_tien.get().strip()
-
-        if not tien:
-            messagebox.showwarning(
-                "Thông báo",
-                "Vui lòng nhập số tiền!",
-                parent=popup
+        cursor.execute("""
+            INSERT INTO transactions (
+                user_id,
+                transaction_type,
+                category,
+                amount,
+                description,
+                date
             )
-            entry_tien.focus_set()
-            return
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            user_id,
+            loai,
+            danh_muc,
+            so_tien,
+            ghi_chu,
+            ngay
+        ))
 
-        # Chỉ nhận số và dấu phân cách
-        if not tien.replace(".", "").replace(",", "").isdigit():
-            messagebox.showerror(
-                "Lỗi",
-                "Số tiền không hợp lệ!",
-                parent=popup
-            )
-            entry_tien.focus_set()
-            return
+        conn.commit()
 
-        so_tien = int(tien.replace(".", "").replace(",", ""))
+    except Exception:
+        conn.rollback()
+        raise
 
-        if so_tien <= 0:
-            messagebox.showwarning(
-                "Thông báo",
-                "Số tiền phải lớn hơn 0!",
-                parent=popup
-            )
-            return
+    finally:
+        conn.close()
 
-        danh_muc = combo_danh_muc.get()
-        ghi_chu = entry_ghi_chu.get().strip()
 
-        if not danh_muc:
-            messagebox.showwarning(
-                "Thông báo",
-                "Vui lòng chọn danh mục!",
-                parent=popup
-            )
-            return
+# ================= LẤY LỊCH SỬ GIAO DỊCH =================
 
-        # Kiểm tra số dư mới nhất trước khi chi
-        try:
-            ket_qua = cap_nhat_thong_ke()
-            if ket_qua is not None:
-                tong_du = float(ket_qua[2])
-        except Exception as e:
-            messagebox.showerror(
-                "Lỗi",
-                f"Không thể kiểm tra số dư:\n{e}",
-                parent=popup
-            )
-            return
+def db_lay_giao_dich(username):
+    conn = ket_noi()
 
-        if loai == "Chi" and so_tien > tong_du:
-            messagebox.showwarning(
-                "Không đủ số dư",
-                f"Số dư hiện tại: {tong_du:,.0f} VNĐ\n"
-                f"Số tiền cần chi: {so_tien:,.0f} VNĐ",
-                parent=popup
-            )
-            return
+    try:
+        cursor = conn.cursor()
 
-        # Kiểm tra tài khoản
-        if "username" not in globals() or not username:
-            messagebox.showerror(
-                "Lỗi",
-                "Không tìm thấy tài khoản đang đăng nhập!",
-                parent=popup
-            )
-            return
+        cursor.execute("""
+            SELECT
+                t.transaction_type,
+                t.category,
+                t.amount,
+                t.description,
+                t.date
+            FROM transactions t
+            INNER JOIN users u ON t.user_id = u.id
+            WHERE u.username = ?
+            ORDER BY t.id DESC
+        """, (username,))
 
-        # Lưu giao dịch
-        try:
-            db_them_giao_dich(
-                username,
-                loai,
-                danh_muc,
-                so_tien,
-                ghi_chu,
-                date.today().isoformat()
-            )
+        return cursor.fetchall()
 
-            # Cập nhật giao diện thống kê
-            ket_qua_moi = cap_nhat_thong_ke()
+    finally:
+        conn.close()
 
-            if ket_qua_moi is not None:
-                tong_du = float(ket_qua_moi[2])
 
-            messagebox.showinfo(
-                "Thành công",
-                "Lưu giao dịch thành công!",
-                parent=popup
-            )
+# ================= THỐNG KÊ THU CHI =================
 
-            popup.destroy()
+def db_thong_ke(username):
+    conn = ket_noi()
 
-        except Exception as e:
-            messagebox.showerror(
-                "Lỗi",
-                f"Không thể lưu giao dịch:\n{e}",
-                parent=popup
-            )
+    try:
+        cursor = conn.cursor()
 
-    # ================= KHUNG NÚT =================
+        cursor.execute("""
+            SELECT
+                COALESCE(SUM(
+                    CASE
+                        WHEN t.transaction_type = 'Thu'
+                        THEN t.amount ELSE 0
+                    END
+                ), 0),
 
-    frame_nut = tk.Frame(popup, bg="white")
-    frame_nut.pack(pady=22)
+                COALESCE(SUM(
+                    CASE
+                        WHEN t.transaction_type = 'Chi'
+                        THEN t.amount ELSE 0
+                    END
+                ), 0)
 
-    tk.Button(
-        frame_nut,
-        text="LƯU GIAO DỊCH",
-        font=("Arial", 10, "bold"),
-        bg="#2563EB",
-        fg="white",
-        activebackground="#1D4ED8",
-        activeforeground="white",
-        width=17,
-        height=2,
-        cursor="hand2",
-        command=luu_giao_dich
-    ).pack(side="left", padx=5)
+            FROM transactions t
+            INNER JOIN users u ON t.user_id = u.id
+            WHERE u.username = ?
+        """, (username,))
 
-    tk.Button(
-        frame_nut,
-        text="HỦY",
-        font=("Arial", 10, "bold"),
-        bg="#DC2626",
-        fg="white",
-        activebackground="#B91C1C",
-        activeforeground="white",
-        width=10,
-        height=2,
-        cursor="hand2",
-        command=popup.destroy
-    ).pack(side="left", padx=5)
+        tong_thu, tong_chi = cursor.fetchone()
 
-    popup.bind("<Return>", lambda event: luu_giao_dich())
+        return tong_thu, tong_chi, tong_thu - tong_chi
 
-    # Đưa cửa sổ lên trước
-    popup.lift()
-    popup.focus_force()
-    popup.grab_set()
+    finally:
+        conn.close()
 
-    entry_tien.focus_set()
+
+# ================= KHỞI TẠO =================
+
+tao_bang_giao_dich()
+```
