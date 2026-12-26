@@ -1,29 +1,52 @@
 
 import tkinter as tk
 from tkinter import messagebox
+import sqlite3
+import hashlib
+from pathlib import Path
 
-# Tạo cửa sổ
+# Tao co so du lieu
+db_path = Path(__file__).with_name("users.db")
+
+def tao_database():
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fullname TEXT NOT NULL,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+# Ma hoa mat khau
+def ma_hoa_mat_khau(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+# Tao cua so
 window = tk.Tk()
-window.title("Đăng ký tài khoản")
+window.title("Dang ky tai khoan")
 window.geometry("500x600")
 window.resizable(False, False)
 window.configure(bg="#F0F4F8")
 
-# Tiêu đề
 title = tk.Label(
     window,
-    text="ĐĂNG KÝ TÀI KHOẢN",
+    text="DANG KY TAI KHOAN",
     font=("Arial", 22, "bold"),
     bg="#F0F4F8",
     fg="#2563EB"
 )
 title.pack(pady=30)
 
-# Khung nhập thông tin
 frame = tk.Frame(window, bg="white", padx=30, pady=25)
 frame.pack(padx=30, fill="both")
 
-# Hàm tạo ô nhập
 def create_input(label_text, show=None):
     label = tk.Label(
         frame,
@@ -43,13 +66,12 @@ def create_input(label_text, show=None):
 
     return entry
 
-# Các ô nhập thông tin
-fullname = create_input("Họ và tên")
-username = create_input("Tên đăng nhập")
-password = create_input("Mật khẩu", "*")
-confirm_password = create_input("Xác nhận mật khẩu", "*")
+fullname = create_input("Ho va ten")
+username = create_input("Ten dang nhap")
+password = create_input("Mat khau", "*")
+confirm_password = create_input("Xac nhan mat khau", "*")
 
-# Hàm đăng ký
+# Xu ly dang ky
 def register():
     name = fullname.get().strip()
     user = username.get().strip()
@@ -58,34 +80,59 @@ def register():
 
     if not name or not user or not pw or not confirm:
         messagebox.showwarning(
-            "Thông báo",
-            "Vui lòng nhập đầy đủ thông tin!"
+            "Thong bao",
+            "Vui long nhap day du thong tin!"
         )
         return
 
     if pw != confirm:
         messagebox.showerror(
-            "Lỗi",
-            "Mật khẩu xác nhận không khớp!"
+            "Loi",
+            "Mat khau xac nhan khong khop!"
         )
         return
 
     if len(pw) < 6:
         messagebox.showwarning(
-            "Thông báo",
-            "Mật khẩu phải có ít nhất 6 ký tự!"
+            "Thong bao",
+            "Mat khau phai co it nhat 6 ky tu!"
         )
         return
 
-    messagebox.showinfo(
-        "Thành công",
-        "Đăng ký tài khoản thành công!"
-    )
+    try:
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
 
-# Nút đăng ký
+        cursor.execute(
+            "INSERT INTO users (fullname, username, password) VALUES (?, ?, ?)",
+            (name, user, ma_hoa_mat_khau(pw))
+        )
+
+        conn.commit()
+        conn.close()
+
+        messagebox.showinfo(
+            "Thanh cong",
+            "Dang ky tai khoan thanh cong!"
+        )
+
+        fullname.delete(0, tk.END)
+        username.delete(0, tk.END)
+        password.delete(0, tk.END)
+        confirm_password.delete(0, tk.END)
+
+    except sqlite3.IntegrityError:
+        messagebox.showerror(
+            "Loi",
+            "Ten dang nhap da ton tai!"
+        )
+
+    except sqlite3.Error as e:
+        messagebox.showerror("Loi co so du lieu", str(e))
+
 btn_register = tk.Button(
     window,
-    text="ĐĂNG KÝ",
+    text="DANG KY",
     font=("Arial", 13, "bold"),
     bg="#2563EB",
     fg="white",
@@ -95,5 +142,5 @@ btn_register = tk.Button(
 )
 btn_register.pack(pady=25, ipadx=65, ipady=8)
 
-# Chạy chương trình
+tao_database()
 window.mainloop()

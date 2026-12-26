@@ -1,0 +1,15 @@
+
+T = int(input())
+G = int(input())
+
+so_vo = T // G
+tien_con_lai = T % G
+
+print(so_vo)
+
+if tien_con_lai == 0:
+    print("Vừa đủ tiền")
+elif tien_con_lai < G / 2:
+    print("Còn ít tiền")
+else:
+    print("Còn", tien_con_lai, "đồng")
