@@ -11,16 +11,22 @@ import subprocess
 def ma_hoa_mat_khau(password):
     return hashlib.sha256(password.encode()).hexdigest()
 
+
 # Chức năng đăng nhập
 def login():
     username = entry_username.get()
     password = entry_password.get()
 
     if username == "" or password == "":
-        messagebox.showwarning("Thông báo", "Vui lòng nhập đầy đủ thông tin!")
+        messagebox.showwarning(
+            "Thông báo",
+            "Vui lòng nhập đầy đủ thông tin!"
+        )
         return
 
-    conn = sqlite3.connect(os.path.join(os.path.dirname(__file__), "users.db"))
+    conn = sqlite3.connect(
+        os.path.join(os.path.dirname(__file__), "users.db")
+    )
     cursor = conn.cursor()
 
     cursor.execute(
@@ -32,18 +38,39 @@ def login():
     conn.close()
 
     if user:
-        messagebox.showinfo("Thành công", "Đăng nhập thành công!")
+        messagebox.showinfo(
+            "Thành công",
+            "Đăng nhập thành công!"
+        )
 
-        duong_dan = os.path.join(os.path.dirname(__file__), "trang_chu.py")
+        duong_dan = os.path.join(
+            os.path.dirname(__file__),
+            "trang_chu.py"
+        )
+
         window.destroy()
-        subprocess.Popen([sys.executable, duong_dan])
+
+        subprocess.Popen([
+            sys.executable,
+            duong_dan,
+            username
+        ])
+
     else:
-        messagebox.showerror("Lỗi", "Tên đăng nhập hoặc mật khẩu không đúng!")
+        messagebox.showerror(
+            "Lỗi",
+            "Tên đăng nhập hoặc mật khẩu không đúng!"
+        )
+
 
 # Mở giao diện đăng ký
 def mo_dang_ky():
-    duong_dan = os.path.join(os.path.dirname(__file__), "register.py")
+    duong_dan = os.path.join(
+        os.path.dirname(__file__),
+        "register.py"
+    )
     subprocess.Popen([sys.executable, duong_dan])
+
 
 # Tạo cửa sổ
 window = tk.Tk()
@@ -70,7 +97,11 @@ tk.Label(
     bg="#F0F4F8"
 ).pack()
 
-entry_username = tk.Entry(window, font=("Arial", 13), width=30)
+entry_username = tk.Entry(
+    window,
+    font=("Arial", 13),
+    width=30
+)
 entry_username.pack(pady=10)
 
 # Mật khẩu
