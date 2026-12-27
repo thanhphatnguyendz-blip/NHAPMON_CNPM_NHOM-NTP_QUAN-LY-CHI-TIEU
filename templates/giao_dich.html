@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm giao dịch</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .message {
+            color: red;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>THÊM KHOẢN {{ loai.upper() }}</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label>Danh mục</label>
+
+        <select name="category" required>
+            <option value="">-- Chọn danh mục --</option>
+
+            {% for dm in danh_muc %}
+                <option value="{{ dm }}">{{ dm }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Số tiền (VNĐ)</label>
+
+        <input
+            type="number"
+            name="amount"
+            min="1"
+            step="1"
+            placeholder="Nhập số tiền"
+            required
+        >
+
+        <label>Ghi chú</label>
+
+        <textarea
+            name="description"
+            rows="3"
+            placeholder="Nhập ghi chú nếu có"
+        ></textarea>
+
+        <label>Ngày giao dịch</label>
+
+        <input
+            type="date"
+            name="date"
+            value="{{ ngay_hom_nay }}"
+            required
+        >
+
+        <button type="submit">LƯU GIAO DỊCH</button>
+
+    </form>
+
+    <a class="back" href="{{ url_for('home') }}">
+        ← Quay lại trang chủ
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý chi tiêu cá nhân</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        .cards {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 180px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .card h3 {
+            color: #475569;
+        }
+
+        .money {
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .income {
+            color: #16a34a;
+        }
+
+        .expense {
+            color: #dc2626;
+        }
+
+        .balance {
+            color: #2563eb;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .actions a {
+            padding: 13px 18px;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            background: #2563eb;
+        }
+
+        .actions .green {
+            background: #16a34a;
+        }
+
+        .actions .red {
+            background: #dc2626;
+        }
+
+        .actions .orange {
+            background: #ea580c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        .message {
+            color: #16a34a;
+        }
+
+        .logout {
+            display: inline-block;
+            margin-top: 20px;
+            color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>QUẢN LÝ CHI TIÊU CÁ NHÂN</h2>
+
+    <h3>Xin chào, {{ fullname }}!</h3>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Tổng thu</h3>
+            <div class="money income">
+                {{ "{:,.0f}".format(tong_thu) }} VNĐ
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Tổng chi</h3>
+            <div class="money expense">
+                {{ "{:,.0f}".format(tong_chi) }} VNĐ
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Số dư</h3>
+            <div class="money balance">
+                {{ "{:,.0f}".format(so_du) }} VNĐ
+            </div>
+        </div>
+
+    </div>
+
+    <h3>Chức năng</h3>
+
+    <div class="actions">
+
+        <a class="green" href="{{ url_for('them_giao_dich', loai='Thu') }}">
+            + Thêm khoản thu
+        </a>
+
+        <a class="red" href="{{ url_for('them_giao_dich', loai='Chi') }}">
+            + Thêm khoản chi
+        </a>
+
+        <a href="{{ url_for('lich_su') }}">
+            Lịch sử giao dịch
+        </a>
+
+        <a href="{{ url_for('thong_ke') }}">
+            Thống kê
+        </a>
+
+        <a class="orange" href="{{ url_for('quan_ly_danh_muc') }}">
+            Quản lý danh mục
+        </a>
+
+    </div>
+
+    <h3>Giao dịch gần đây</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Loại</th>
+                <th>Danh mục</th>
+                <th>Số tiền</th>
+                <th>Ngày</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for gd in giao_dich[:5] %}
+
+            <tr>
+                <td>{{ gd[0] }}</td>
+                <td>{{ gd[1] }}</td>
+                <td>{{ "{:,.0f}".format(gd[2]) }} VNĐ</td>
+                <td>{{ gd[4] }}</td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="4">Chưa có giao dịch nào.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+    <a class="logout" href="{{ url_for('dang_xuat') }}">
+        Đăng xuất
+    </a>
+
+</div>
+
+</body>
+</html>

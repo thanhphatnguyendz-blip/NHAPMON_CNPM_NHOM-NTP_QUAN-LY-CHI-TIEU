@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thống kê thu chi</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        .cards {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 180px;
+            padding: 22px;
+            border-radius: 10px;
+            background: #f8fafc;
+            text-align: center;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: #475569;
+        }
+
+        .money {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .income {
+            color: #16a34a;
+        }
+
+        .expense {
+            color: #dc2626;
+        }
+
+        .balance {
+            color: #2563eb;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 11px 18px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>THỐNG KÊ THU CHI CÁ NHÂN</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Tổng thu</h3>
+            <div class="money income">
+                {{ "{:,.0f}".format(tong_thu) }} VNĐ
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Tổng chi</h3>
+            <div class="money expense">
+                {{ "{:,.0f}".format(tong_chi) }} VNĐ
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Số dư</h3>
+            <div class="money balance">
+                {{ "{:,.0f}".format(so_du) }} VNĐ
+            </div>
+        </div>
+
+    </div>
+
+    <a class="back" href="{{ url_for('home') }}">
+        ← Quay lại trang chủ
+    </a>
+
+</div>
+
+</body>
+</html>

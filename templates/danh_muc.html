@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý danh mục</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        .form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        input, select, button {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        input {
+            flex: 1;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .groups {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .group {
+            flex: 1;
+            min-width: 250px;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .message {
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>QUẢN LÝ DANH MỤC</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <h3>Thêm danh mục mới</h3>
+
+    <form class="form" method="POST">
+
+        <select name="loai" required>
+            <option value="Thu">Danh mục thu</option>
+            <option value="Chi">Danh mục chi</option>
+        </select>
+
+        <input
+            type="text"
+            name="danh_muc"
+            placeholder="Nhập tên danh mục"
+            required
+        >
+
+        <input type="hidden" name="action" value="them">
+
+        <button type="submit">Thêm danh mục</button>
+
+    </form>
+
+    <div class="groups">
+
+        <div class="group">
+            <h3>Danh mục thu</h3>
+
+            {% for ten in danh_muc_thu %}
+                <div class="item">
+                    <span>{{ ten }}</span>
+
+                    {% if ten not in [
+                        "Lương", "Thưởng",
+                        "Tiền phụ cấp", "Tiền làm thêm", "Khác"
+                    ] %}
+                        <form method="POST">
+                            <input type="hidden" name="action" value="xoa">
+                            <input type="hidden" name="loai" value="Thu">
+                            <input type="hidden" name="danh_muc" value="{{ ten }}">
+                            <button class="delete" type="submit">Xóa</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="group">
+            <h3>Danh mục chi</h3>
+
+            {% for ten in danh_muc_chi %}
+                <div class="item">
+                    <span>{{ ten }}</span>
+
+                    {% if ten not in [
+                        "Ăn uống", "Mua sắm", "Đi lại",
+                        "Học tập", "Giải trí", "Hóa đơn", "Khác"
+                    ] %}
+                        <form method="POST">
+                            <input type="hidden" name="action" value="xoa">
+                            <input type="hidden" name="loai" value="Chi">
+                            <input type="hidden" name="danh_muc" value="{{ ten }}">
+                            <button class="delete" type="submit">Xóa</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <a class="back" href="{{ url_for('home') }}">
+        ← Quay lại trang chủ
+    </a>
+
+</div>
+
+</body>
+</html>

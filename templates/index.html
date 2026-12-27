@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý chi tiêu cá nhân</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #2563eb;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>QUẢN LÝ CHI TIÊU CÁ NHÂN</h1>
+
+        <h2>Xin chào!</h2>
+
+        <p>Chào mừng bạn đến với hệ thống quản lý chi tiêu.</p>
+
+        <button onclick="hienForm()">Thêm khoản chi</button>
+
+<div id="formChi" style="display:none;">
+    <h3>Thêm khoản chi mới</h3>
+
+    <input type="text" id="tenChi" placeholder="Tên khoản chi">
+
+    <input type="number" id="soTien" placeholder="Số tiền">
+
+    <button onclick="themChi()">Lưu khoản chi</button>
+
+    <p id="ketQua"></p>
+</div>
+
+<script>
+function hienForm() {
+    document.getElementById("formChi").style.display = "block";
+}
+
+function themChi() {
+    let ten = document.getElementById("tenChi").value;
+    let tien = document.getElementById("soTien").value;
+
+    if (ten === "" || tien === "" || Number(tien) <= 0) {
+        alert("Vui lòng nhập đầy đủ thông tin!");
+        return;
+    }
+
+    document.getElementById("ketQua").innerHTML =
+        "Đã thêm: " + ten + " - " + Number(tien).toLocaleString("vi-VN") + " VNĐ";
+}
+</script>
+    </div>
+</body>
+</html>
